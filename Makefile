@@ -13,7 +13,7 @@ docker_build_local:
 	docker build \
 		-t ${IMAGE_NAME}:dev .
 
-docker-run:
+docker_run:
 	docker run \
 		-p 8000:8080 ${IMAGE_NAME}:dev
 

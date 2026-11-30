@@ -24,23 +24,7 @@ def dummy(number: int):
     return {"result": number ** 2}
 
 
-#@app.get("/predict")
-#def predict_model(pickup_datetime : datetime,
-#            pickup_longitude:float ,
-#            pickup_latitude:float ,
-#            dropoff_longitude:float,
-#            dropoff_latitude:float,
-#            passenger_count:int):
+@app.get("/predict")
+def predict_model(exemple: int):
 
-#    X = pd.DataFrame([{
-#          'pickup_datetime': pickup_datetime,
-#          'pickup_longitude': pickup_longitude,
-#          'pickup_latitude': pickup_latitude,
-#          'dropoff_longitude': dropoff_longitude,
-#          'dropoff_latitude': dropoff_latitude,
-#          'passenger_count': passenger_count
-#    }])
-
-#    prediction = predict(model,X)
-
-#    return {"fare" : prediction[0]}
+    return {"fare" : exemple **2}
