@@ -53,6 +53,8 @@ PS_LOCATIONS = {
     "PS_047": (-20.4435, -54.6478), #campo grande (MS)
     "PS_048": (-16.68, -49.25), #goiania (GO)
     "PS_049": (-16.68, -49.25), #goiania (GO)
+    "PS_050": (-16.68, -49.25), #goiania (GO)
+    "PS_051": (-11.1814, -40.5137), #jacobina (BA)
 
 }
 
