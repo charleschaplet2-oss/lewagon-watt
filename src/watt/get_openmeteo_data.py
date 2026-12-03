@@ -15,21 +15,17 @@ def get_openmeteo_data(
     start_dt = pd.Timestamp(start_date)
     end_dt = pd.Timestamp(end_date)
 
-    # Uniformisation en UTC pour éviter toute erreur tz-naive vs tz-aware
-    if start_dt.tzinfo is None:
-        start_dt = start_dt.tz_localize("UTC")
-    else:
-        start_dt = start_dt.tz_convert("UTC")
+    # Uniformisation en time zone None pour éviter toute erreur tz-naive vs tz-aware
+    if start_dt.tzinfo is not None:
+        start_dt = start_dt.tz_localize(None)
 
-    if end_dt.tzinfo is None:
-        end_dt = end_dt.tz_localize("UTC")
-    else:
-        end_dt = end_dt.tz_convert("UTC")
+    if end_dt.tzinfo is not None:
+        end_dt = end_dt.tz_localize(None)
 
     if start_dt > end_dt:
         raise ValueError("start_date doit être antérieure ou égale à end_date.")
 
-    now_dt = pd.Timestamp.now(tz="UTC")
+    now_dt = pd.Timestamp.now(tz=None)
     three_months_ago = now_dt - timedelta(days=90)
     max_forecast_date = now_dt + timedelta(days=14)
 
