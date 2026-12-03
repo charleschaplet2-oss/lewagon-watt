@@ -145,7 +145,7 @@ def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file
     axe1_nettoye_df = axe1_nettoye_df\
         .groupby(['ps_id', 'datetime'], as_index=False)\
         .agg(regle_agg(axe1_nettoye_df))\
-        .reset_index()
+        .reset_index(drop=True)
 
     # traitement de ambient_temperature_celsius, panel_temperature_celsius, wind_speed_ms, battery_voltage
         # supprimer toutes les lignes avec valeurs null
@@ -180,5 +180,16 @@ def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file
     axe1_nettoye_df['day_cos'] = np.cos(2 * np.pi * axe1_nettoye_df['dayofyear'] / 365.25)
             # suppression des colonnes dont on n'a plus besoin
     axe1_nettoye_df = axe1_nettoye_df.drop(columns=['minute', 'hour', 'month', 'dayofyear'])
+
+    # Calcul de la puissance au m2 de panneaux solaires
+    axe1_nettoye_df['power_m2'] = axe1_nettoye_df['total_active_power_w'] / ((axe1_nettoye_df['panel_area_mm2']/1000000) * axe1_nettoye_df['number_of_panels'])
+
+    # traitement de de ghi_irradiance_wm2
+    bool_mask_giw_0 = axe1_nettoye_df['ghi_irradiance_wm2'] < 0
+    axe1_nettoye_df.loc[bool_mask_giw_0, 'ghi_irradiance_wm2'] = 0.0
+
+    ## 3g- traitement de panel_temperature_celsius
+    bool_mask = axe1_nettoye_df['panel_temperature_celsius'] > 100
+    axe1_nettoye_df.loc[bool_mask, 'panel_temperature_celsius'] = axe1_nettoye_df.loc[bool_mask, 'ambient_temperature_celsius']
 
     return axe1_nettoye_df
