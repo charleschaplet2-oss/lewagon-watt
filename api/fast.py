@@ -36,7 +36,7 @@ def dummy(number: int):
 # Prediction endpoint
 @app.get("/predict")
 def predict_endpoint(
-    pannel_efficiency: float,
+    panel_efficiency: float,
     panel_total_surface: float,
     nominal_power: float,
     plant_longitude: float,
@@ -47,7 +47,7 @@ def predict_endpoint(
     liste_date_heures = pd.date_range(start=date_deb, end=date_fin, freq="1h")
 
     input_df = pd.DataFrame({
-        "panel_efficiency_percentage" : pannel_efficiency,
+        "panel_efficiency_percentage" : panel_efficiency,
         "panel_total_surface" : panel_total_surface,
         "nominal_power_mw" : nominal_power,
         "plant_longitude" : plant_longitude,
