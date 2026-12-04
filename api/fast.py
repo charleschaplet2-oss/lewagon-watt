@@ -15,7 +15,8 @@ import numpy as np
 # FastAPI instance
 app = FastAPI()
 
-FILE_PATH_METEO = "../data/donnees_meteo_test.csv"
+BASE_DIR = Path(__file__).resolve().parent.parent
+FILE_PATH_METEO = BASE_DIR / "data" / "donnees_meteo_test.csv"
 
 
 # Root endpoint
@@ -55,7 +56,7 @@ def predict_endpoint(
     })
 
     donnees_meteo_df = pd.read_csv(FILE_PATH_METEO) ## date_heure ##
-    donnees_meteo_df["date_heure"] = pd.to_datetime(donnees_meteo_df["date_heure"])
+    donnees_meteo_df["date_heure"] = pd.to_datetime(donnees_meteo_df["date_heure"]).dt.tz_localize(None)
 
     X_pred = pd.merge(input_df, donnees_meteo_df,
                        on='date_heure',
@@ -78,7 +79,7 @@ def predict_endpoint(
 
     # Use the function in our package to run the prediction
     predictions = predict(model, X_pred)
+    predictions = predictions * input_df['panel_total_surface']
 
     # Return prediction
     return {"prediction": predictions.tolist()}
-

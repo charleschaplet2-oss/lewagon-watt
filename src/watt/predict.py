@@ -6,14 +6,15 @@ This module loads a trained machine learning model and makes predictions on new 
 # $CHALLENGIFY_BEGIN
 import joblib
 import pandas as pd
+from pathlib import Path
+
 
 from sklearn import set_config
 set_config(transform_output="pandas")
 # $CHALLENGIFY_END
 
-
-MODEL_PATH = "models/rfr_model.joblib"
-
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+MODEL_PATH = BASE_DIR / "models" / "rfr_model.joblib"
 
 def load_model(model_path: str):
     """Load a trained model from the specified file path."""
@@ -51,4 +52,5 @@ if __name__ == "__main__":
 
     # Run predictions
     predictions = predict(model, sample_data)
+
     print("Predictions:", predictions)
