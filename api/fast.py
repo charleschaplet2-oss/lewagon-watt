@@ -10,6 +10,7 @@ from datetime import date
 import joblib
 from pathlib import Path
 import numpy as np
+from src.watt.get_openmeteo_data import get_openmeteo_data
 
 
 # FastAPI instance
@@ -41,10 +42,10 @@ def predict_endpoint(
     nominal_power: float,
     plant_longitude: float,
     plant_latitude: float,
-    date_deb: date, ## yyyy-mm-dd ##
-    date_fin: date
+    date_deb_yyyymmdd : date, ## yyyy-mm-dd ##
+    date_fin_yyyymmdd : date
 ):
-    liste_date_heures = pd.date_range(start=date_deb, end=date_fin, freq="1h")
+    liste_date_heures = pd.date_range(start=date_deb_yyyymmdd, end=date_fin_yyyymmdd, freq="1h")
 
     input_df = pd.DataFrame({
         "panel_efficiency_percentage" : panel_efficiency,
@@ -55,8 +56,14 @@ def predict_endpoint(
         "date_heure" : liste_date_heures
     })
 
-    donnees_meteo_df = pd.read_csv(FILE_PATH_METEO) ## date_heure ##
+    # donnees_meteo_df = pd.read_csv(FILE_PATH_METEO) ## date_heure ##
+    donnees_meteo_df = get_openmeteo_data(date_deb_yyyymmdd, date_fin_yyyymmdd, plant_latitude, plant_longitude)
+    donnees_meteo_df = donnees_meteo_df.rename(columns ={'time' : 'date_heure',
+                                                         'temperature_2m' : 'ambient_temperature_celsius',
+                                                         'shortwave_radiation' : 'ghi_irradiance_wm2',
+                                                         'wind_speed_10m' : 'wind_speed_ms'})
     donnees_meteo_df["date_heure"] = pd.to_datetime(donnees_meteo_df["date_heure"]).dt.tz_localize(None)
+    donnees_meteo_df = donnees_meteo_df[['date_heure', 'ambient_temperature_celsius', 'ghi_irradiance_wm2', 'wind_speed_ms']]
 
     X_pred = pd.merge(input_df, donnees_meteo_df,
                        on='date_heure',
@@ -82,4 +89,6 @@ def predict_endpoint(
     predictions = predictions * input_df['panel_total_surface']
 
     # Return prediction
-    return {"prediction": predictions.tolist()}
+    return {"prediction": predictions.tolist(),
+            "input" : input_df,
+            "meteo" : donnees_meteo_df}
