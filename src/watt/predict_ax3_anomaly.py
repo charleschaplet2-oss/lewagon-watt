@@ -1,18 +1,25 @@
 """
 This module loads a trained CNN model and makes predictions Anomaly/No-Anomaly on new data.
 """
-import joblib
 import numpy as np
 from PIL import Image
+import os
+
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
+
+import tensorflow as tf
 
 CLASSES = ["Anomaly", "No-Anomaly"]
-MODEL_PATH = "anomaly_noanomaly.joblib"
+MODEL_PATH = "anomaly_noanomaly.keras"
 IMG_SIZE = (128, 128)
 
 def load_model(model_path: str):
     """Load a trained model from the specified file path."""
-    with open(model_path, "rb") as f:
-        return joblib.load(f)
+    #    with open(model_path, "rb") as f:
+    # joblib.load(f)
+    return tf.keras.models.load_model(model_path, compile=False)
 
 def preprocess_images(module_file, delta_file) -> np.ndarray:
     """Transform two images (module, delta) in (1, 128, 128, 2) uint8 format."""
@@ -41,9 +48,9 @@ def predict_ax3_anomaly(model, module_file, delta_file) -> dict:
 
 if __name__ == "__main__":
 
-    module_path="data/ax3/data/MODULE/No-Anomaly/13357_module.png",
-    delta_path="data/ax3/data/DELTAT/No-Anomaly/13357_delta.png",
+    module_path="data/ax3/data/MODULE/No-Anomaly/13357_module.png"
+    delta_path="data/ax3/data/DELTAT/No-Anomaly/13357_delta.png"
 
-    model = load_model("models/anomaly_noanomaly.joblib")
+    model = load_model("models/anomaly_noanomaly.keras")
 
     print(predict_ax3_anomaly(model, module_path, delta_path))
