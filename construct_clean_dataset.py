@@ -16,7 +16,7 @@ from config import LIST_FICHIER
 
 def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file_metadata:str, list_file: list[str] | None = None):
 #####################################
-# Liste des 51 centrales
+# Liste des 51 centrales "-" PS_015
 #####################################
     if not list_file:
         list_fichier = []
@@ -28,6 +28,8 @@ def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file
             list_fichier.append(fichier_i)
     else:
         list_fichier = list_file
+
+    list_fichier.remove("PS_015.csv")
 
 #####################################
 # Création du dataset inverter_df
