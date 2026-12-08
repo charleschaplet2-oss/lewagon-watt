@@ -1,14 +1,13 @@
 from fastapi import FastAPI
 # import the load model and predict functions from predict.py file
-#from taxifare.predict import load_model, predict
-#import pandas as pd
-#from datetime import datetime
+from watt.predict_ax3_anomaly import load_model, predict_ax3_anomaly
+
 
 # FastAPI instance
 app = FastAPI()
 
 #load the model (model imported using the notebook)
-#model = load_model("models/linreg_pipeline.joblib")
+model = load_model("models/linreg_pipeline.joblib")
 
 # Root endpoint
 @app.get("/")
@@ -25,6 +24,8 @@ def dummy(number: int):
 
 
 @app.get("/predict")
-def predict_model(exemple: int):
+def predict_model(module_file, delta_file):
 
-    return {"fare" : exemple **2}
+    prediction = predict_ax3_anomaly(model,module_file, delta_file)
+
+    return prediction
