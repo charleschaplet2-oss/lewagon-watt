@@ -14,13 +14,6 @@ venv/
 .env.*
 !.env.example
 
-# Notebooks
-notebooks/
-.ipynb
-.ipynb_checkpoints/
-
-# Data
-data/
 
 # Testing / tooling caches
 .pytest_cache/
@@ -33,6 +26,10 @@ htmlcov/
 # Large data files
 raw_data/
 data/
+<<<<<<< HEAD
+models/
+=======
+>>>>>>> origin/main
 
 # OS / editor
 .DS_Store
