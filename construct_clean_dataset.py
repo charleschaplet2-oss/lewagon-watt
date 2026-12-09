@@ -182,9 +182,6 @@ def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file
             # suppression des colonnes dont on n'a plus besoin
     axe1_nettoye_df = axe1_nettoye_df.drop(columns=['minute', 'hour', 'month', 'dayofyear'])
 
-    # Calcul de la puissance au m2 de panneaux solaires
-    axe1_nettoye_df['power_m2'] = axe1_nettoye_df['total_active_power_w'] / ((axe1_nettoye_df['panel_area_mm2']/10000) * axe1_nettoye_df['number_of_panels'])
-
     # traitement de de ghi_irradiance_wm2
     bool_mask_giw_0 = axe1_nettoye_df['ghi_irradiance_wm2'] < 0
     axe1_nettoye_df.loc[bool_mask_giw_0, 'ghi_irradiance_wm2'] = 0.0
