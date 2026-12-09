@@ -40,7 +40,7 @@ def dummy(number: int):
     return {"result": number ** 2}
 
 
-@app.post("/predict")
+@app.post("/predict_ax3")
 async def predict(file: UploadFile = File(...)):
     data = await file.read()
     try:
