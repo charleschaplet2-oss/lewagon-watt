@@ -1,8 +1,9 @@
 FROM python:3.12-trixie
+
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 WORKDIR /app
-ENV UV_NO_DEV=1 \
-    UV_FROZEN=1
+ENV UV_NO_DEV=1 UV_FROZEN=1
 
 COPY pyproject.toml uv.lock ./
 RUN uv sync --no-install-project

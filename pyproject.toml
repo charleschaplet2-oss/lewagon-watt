@@ -8,13 +8,17 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.165.0",
     "huggingface-hub>=2.6.0",
     "python-multipart>=0.0.34",
     "tensorflow>=2.22.0",
     "torchvision>=0.29.2",
     "transformers>=5.26.0",
     "ultralytics>=8.4.229",
+    "fastapi>=0.165.1",
+    "pandas>=3.1.1",
+    "requests>=2.34.2",
+    "scikit-learn>=1.9.1",
+    "seaborn>=0.13.2",
     "uvicorn>=0.55.0",
 ]
 
@@ -30,4 +34,6 @@ dev = [
     "ipdb>=0.13.13",
     "ipykernel>=7.4.0",
     "ipython>=9.19.1",
+    "matplotlib>=3.11.2",
+    "plotly>=7.2.0",
 ]
