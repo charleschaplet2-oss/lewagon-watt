@@ -23,9 +23,6 @@ os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 # FastAPI instance
 app = FastAPI()
 
-#load the model (model imported using the notebook)
-model = load_model("models/anomaly_noanomaly.keras")
-
 @app.exception_handler(InputError)
 async def input_error_handler(request: Request, exc: InputError):
     return JSONResponse(status_code=exc.status_code,

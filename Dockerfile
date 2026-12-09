@@ -8,10 +8,10 @@ ENV UV_NO_DEV=1 UV_FROZEN=1
 COPY pyproject.toml uv.lock ./
 RUN uv sync --no-install-project
 
-COPY src src
-COPY api api
-COPY models models
-COPY README.md ./
+COPY src ./src
+COPY api ./api
+COPY models ./models
+COPY README.md ./README.md
 RUN uv sync
 
 

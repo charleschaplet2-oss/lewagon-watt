@@ -16,13 +16,6 @@ docker_build_local:
 docker_run:
 	docker run -p 8000:8080 ${IMAGE_NAME}:dev
 
-docker_build:
-	docker build --platform linux/amd64 -t ${GAR_IMAGE_NAME} .
-
-docker_push:
-	docker push ${GAR_IMAGE_NAME}
-
-docker_deploy:
-	gcloud run deploy ${IMAGE_NAME} \
-		--image ${GAR_IMAGE_NAME} \
-		--region ${GCP_REGION} \
+build_test_local:
+	${MAKE} docker_build_local
+	${MAKE} docker_run
