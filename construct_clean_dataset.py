@@ -16,7 +16,7 @@ from config import LIST_FICHIER
 
 def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file_metadata:str, list_file: list[str] | None = None):
 #####################################
-# Liste des 51 centrales
+# Liste des 51 centrales "-" PS_015
 #####################################
     if not list_file:
         list_fichier = []
@@ -28,6 +28,8 @@ def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file
             list_fichier.append(fichier_i)
     else:
         list_fichier = list_file
+
+    list_fichier.remove("PS_015.csv")
 
 #####################################
 # Création du dataset inverter_df
@@ -182,19 +184,24 @@ def construct_dataset(path_folder_inverter:str, path_folder_meteo:str, path_file
             # suppression des colonnes dont on n'a plus besoin
     axe1_nettoye_df = axe1_nettoye_df.drop(columns=['minute', 'hour', 'month', 'dayofyear'])
 
-    # Calcul de la puissance au m2 de panneaux solaires
-    axe1_nettoye_df['power_m2'] = axe1_nettoye_df['total_active_power_w'] / ((axe1_nettoye_df['panel_area_mm2']/10000) * axe1_nettoye_df['number_of_panels'])
-
     # traitement de de ghi_irradiance_wm2
     bool_mask_giw_0 = axe1_nettoye_df['ghi_irradiance_wm2'] < 0
     axe1_nettoye_df.loc[bool_mask_giw_0, 'ghi_irradiance_wm2'] = 0.0
 
     ## traitement de panel_temperature_celsius
+        # Nettoyer d'abord ambient_temperature_celsius (pour éviter d'injecter des valeurs aberrantes comme 630)
+    mask_tamb = (axe1_nettoye_df['ambient_temperature_celsius'] < -50) | (axe1_nettoye_df['ambient_temperature_celsius'] > 100)
+    axe1_nettoye_df.loc[mask_tamb, 'ambient_temperature_celsius'] = axe1_nettoye_df.loc[~mask_tamb, 'ambient_temperature_celsius'].median()
+        # Remplacer les valeurs > 100 °C par la médiane des données valides
     bool_mask_ptc = axe1_nettoye_df['panel_temperature_celsius'] > 100
-    axe1_nettoye_df.loc[bool_mask_ptc, 'panel_temperature_celsius'] = 21.8 ## médiane du dataset complet ##
+    axe1_nettoye_df.loc[bool_mask_ptc, 'panel_temperature_celsius'] = axe1_nettoye_df.loc[~bool_mask_ptc, 'panel_temperature_celsius'].median()
+        # Remplacer les valeurs basses aberrantes (< -50 °C au lieu de < 50 °C) par Tamb nettoyée
+    bool_mask_ptc_2 = axe1_nettoye_df['panel_temperature_celsius'] < -50
+    axe1_nettoye_df.loc[bool_mask_ptc_2, 'panel_temperature_celsius'] = axe1_nettoye_df.loc[bool_mask_ptc_2, 'ambient_temperature_celsius']
+
 
     ## traitement de ambient_temperature_celsius
     bool_mask_atc = axe1_nettoye_df['ambient_temperature_celsius'] > 100
-    axe1_nettoye_df.loc[bool_mask_atc, 'ambient_temperature_celsius'] = 22.5 ## médiane du dataset complet ##
+    axe1_nettoye_df.loc[bool_mask_atc, 'ambient_temperature_celsius'] = axe1_nettoye_df['ambient_temperature_celsius'].median() ## médiane du dataset complet ##
 
     return axe1_nettoye_df
