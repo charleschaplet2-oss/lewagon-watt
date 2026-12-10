@@ -1,7 +1,6 @@
 """
 FastAPI application for serving the Solar Power Pannel Predictions Model.
 """
-
 import os
 import pandas as pd
 from fastapi import FastAPI
@@ -10,12 +9,29 @@ from datetime import date, timedelta
 import joblib
 from pathlib import Path
 import numpy as np
-from src.watt.get_openmeteo_data import get_openmeteo_data
+from datetime import date
+from pathlib import Path
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
+from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
+
+from watt.predict import predict, load_model, MODEL_PATH
+from watt.get_openmeteo_data import get_openmeteo_data
+from watt.exception import InputError
+from watt.image_loader import call_model
+
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
 
 # FastAPI instance
 app = FastAPI()
 
+@app.exception_handler(InputError)
+async def input_error_handler(request: Request, exc: InputError):
+    return JSONResponse(status_code=exc.status_code,
+                        content={"error": type(exc).__name__, "detail": str(exc)})
 BASE_DIR = Path(__file__).resolve().parent.parent
 FILE_PATH_METEO = BASE_DIR / "data" / "donnees_meteo_test.csv"
 
@@ -24,7 +40,7 @@ FILE_PATH_METEO = BASE_DIR / "data" / "donnees_meteo_test.csv"
 @app.get("/")
 def root():
     """Root endpoint returning a greeting."""
-    return {"greeting": "hello"}
+    return {"greeting": "helloV2"}
 
 
 # Dummy endpoint
@@ -33,6 +49,15 @@ def dummy(number: int):
     """Dummy endpoint that returns the square of the input number."""
     return {"result": number ** 2}
 
+
+@app.post("/predict_ax3")
+async def predict(file: UploadFile = File(...)):
+    data = await file.read()
+    try:
+        output = await run_in_threadpool(call_model, data)
+    except Exception:
+        raise HTTPException(500, "Model prediction is failed")
+    return output
 
 # Prediction endpoint
 @app.get("/predict_ax1")

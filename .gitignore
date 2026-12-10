@@ -14,13 +14,6 @@ venv/
 .env.*
 !.env.example
 
-# Notebooks
-notebooks/
-.ipynb
-.ipynb_checkpoints/
-
-# Data
-data/
 
 # Testing / tooling caches
 .pytest_cache/
@@ -34,6 +27,7 @@ htmlcov/
 raw_data/
 data/
 models/
+
 
 # OS / editor
 .DS_Store
