@@ -33,6 +33,7 @@ htmlcov/
 # Large data files
 raw_data/
 data/
+models/
 
 # OS / editor
 .DS_Store

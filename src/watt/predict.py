@@ -14,7 +14,7 @@ set_config(transform_output="pandas")
 # $CHALLENGIFY_END
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-MODEL_PATH = BASE_DIR / "models" / "rfr_model.joblib"
+MODEL_PATH = BASE_DIR / "models" / "cbr_model.joblib"
 
 def load_model(model_path: str):
     """Load a trained model from the specified file path."""
