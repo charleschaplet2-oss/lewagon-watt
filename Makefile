@@ -19,3 +19,17 @@ docker_run:
 build_test_local:
 	${MAKE} docker_build_local
 	${MAKE} docker_run
+
+docker_build_cloud:
+	docker build --platform linux/amd64 -t ${GAR_IMAGE_NAME}:prod .
+
+docker_push:
+	docker push ${GAR_IMAGE_NAME}:prod
+
+docker_deploy:
+	gcloud run deploy --image ${GAR_IMAGE_NAME}:prod --allow-unauthenticated --region ${GCP_REGION} --env-vars-file production.env
+
+build_deploy_cloud:
+	${MAKE} docker_build_cloud
+	${MAKE} docker_push
+	${MAKE} docker_deploy
