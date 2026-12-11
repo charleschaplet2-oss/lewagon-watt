@@ -51,7 +51,7 @@ def dummy(number: int):
 
 
 @app.post("/predict_ax3")
-async def predict(file: UploadFile = File(...)):
+async def predict_ax3(file: UploadFile = File(...)):
     data = await file.read()
     try:
         output = await run_in_threadpool(call_model, data)
